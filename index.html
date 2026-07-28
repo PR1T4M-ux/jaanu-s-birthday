@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You, Jaan ♡</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root { --pink:#ff4f9a; --red:#f43f5e; --ink:#0c0a09; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; color:#f8fafc; background:var(--ink); font-family:"Outfit",Satoshi,Arial,sans-serif; letter-spacing:.015em; }
+    .aurora { position:fixed; inset:-30%; z-index:-3; background:
+      radial-gradient(circle at 25% 25%, hsla(333,70%,55%,.42), transparent 25%),
+      radial-gradient(circle at 75% 24%, hsla(282,82%,54%,.32), transparent 26%),
+      radial-gradient(circle at 30% 75%, hsla(210,89%,60%,.25), transparent 28%),
+      radial-gradient(circle at 80% 70%, hsla(35,90%,60%,.26), transparent 25%), #0c0a09;
+      filter:blur(30px); animation:aurora 16s ease-in-out infinite alternate; }
+    @keyframes aurora { from { transform:rotate(0deg) scale(1); } to { transform:rotate(14deg) scale(1.18) translate(3%,2%); } }
+    #hearts-canvas { position:fixed; inset:0; z-index:-2; pointer-events:none; }
+    .grain { position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.15; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"); }
+    .progress-track { position:fixed; top:22px; left:50%; width:min(450px,72vw); height:6px; transform:translateX(-50%); border:1px solid rgba(255,255,255,.18); border-radius:20px; background:rgba(12,10,9,.42); backdrop-filter:blur(16px); z-index:5; overflow:hidden; }
+    .progress { height:100%; width:20%; background:linear-gradient(90deg,#fb4b93,#f43f5e); border-radius:inherit; box-shadow:0 0 15px #f43f5e; transition:width .7s cubic-bezier(.22,1,.36,1); }
+    main { min-height:100svh; display:grid; place-items:center; padding:75px 18px 28px; }
+    .card { display:none; width:min(760px,100%); padding:clamp(28px,6vw,58px); text-align:center; border:1px solid rgba(255,255,255,.2); border-radius:32px; background:linear-gradient(135deg,rgba(21,16,21,.82),rgba(12,10,9,.64)); box-shadow:0 25px 90px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.08); backdrop-filter:blur(26px); }
+    .card.active { display:block; }
+    .icon { font-size:clamp(54px,9vw,88px); line-height:1; margin-bottom:20px; display:inline-block; filter:drop-shadow(0 0 17px rgba(255,79,154,.7)); }
+    .beat { animation:beat 1.25s ease-in-out infinite; }
+    @keyframes beat { 0%,100% { transform:scale(1); } 22% { transform:scale(1.17); } 45% { transform:scale(1.04); } }
+    h1,h2 { margin:0; font-family:"Playfair Display",Georgia,serif; font-weight:700; letter-spacing:.015em; line-height:1.12; font-size:clamp(2rem,4.5vw,3.85rem); background:linear-gradient(115deg,#fff 5%,#fecdd3 40%,#ff6faa 75%,#fff 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    h2 { font-size:clamp(1.75rem,3.8vw,3rem); }
+    p { max-width:640px; margin:20px auto 0; color:#f2edf0; font-family:"Outfit",Arial,sans-serif; font-size:clamp(.88rem,1.7vw,1rem); font-weight:400; font-style:normal; letter-spacing:.01em; line-height:1.65; }
+    .next { margin-top:34px; border:0; padding:14px 25px; border-radius:999px; color:#fff; font:600 1rem "Outfit",sans-serif; letter-spacing:.07em; background:linear-gradient(105deg,#f72585,#f43f5e); box-shadow:0 10px 30px rgba(244,63,94,.38),0 0 20px rgba(255,79,154,.28); cursor:pointer; transition:transform .22s,box-shadow .22s,filter .22s; }
+    .next:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 16px 42px rgba(244,63,94,.56),0 0 32px rgba(255,79,154,.44); filter:brightness(1.08); }
+    .next:active { transform:translateY(1px) scale(.98); }
+    .bento { display:grid; grid-template-columns:repeat(2,1fr); gap:13px; margin-top:28px; text-align:left; }
+    .reason { padding:22px; border:1px solid rgba(255,255,255,.13); border-radius:20px; background:rgba(255,255,255,.065); transition:transform .25s,background .25s; }
+    .reason:hover { transform:translateY(-5px); background:rgba(255,128,174,.11); }
+    .reason.wide { grid-column:span 2; }
+    .reason h3 { margin:0; color:#fecdd3; font-family:"Playfair Display",Georgia,serif; font-size:1rem; letter-spacing:.04em; font-weight:700; }
+    .reason p { margin:9px 0 0; font-size:.82rem; line-height:1.55; }
+    .polaroid-wrap { perspective:850px; margin:30px auto 0; max-width:570px; }
+    .polaroid { padding:12px 12px 22px; border-radius:3px; color:#2b1c24; background:#f8f4f0; box-shadow:0 26px 38px rgba(0,0,0,.38); transform:rotate(-3deg); transition:transform .15s ease-out; }
+    .photo-grid { display:grid; grid-template-columns:1.2fr .8fr; grid-template-rows:135px 135px; gap:7px; overflow:hidden; }
+    .photo-grid img { width:100%; height:100%; display:block; object-fit:cover; filter:saturate(1.05) contrast(1.02); }
+    .photo-grid img:first-child { grid-row:span 2; object-position:center top; }
+    .caption { margin-top:15px; font:600 1rem "Playfair Display",Georgia,serif; letter-spacing:.03em; }
+    .final-line { display:none; margin-top:28px; font-family:"Playfair Display",Georgia,serif; font-size:clamp(1.45rem,3.2vw,2.25rem); font-weight:700; background:linear-gradient(90deg,#fff,#ff9ac2,#fff); -webkit-background-clip:text; color:transparent; }
+    @media (max-width:530px) { .card{border-radius:25px;padding:30px 22px} .bento{grid-template-columns:1fr}.reason.wide{grid-column:span 1}.reason{padding:17px} .photo-grid{grid-template-rows:105px 105px} }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div><canvas id="hearts-canvas"></canvas><div class="grain"></div>
+  <div class="progress-track"><div class="progress" id="progress"></div></div>
+  <main>
+    <section class="card active" data-step="1">
+      <div class="icon beat">❤️</div><h1>HAPPPYYY HAPPPYYY<br>BIRTHDAYYY JAANN,</h1>
+      <p>AAMI TUMAR KACHE NAYI BUT AMI JETU THUKU PARSI AMR SIDE THEIKKA CHESTA KORSI</p>
+      <button class="next">Let's Begin</button>
+    </section>
+    <section class="card" data-step="2">
+      <div class="icon">💗</div><h2>I'm so in love with you my love</h2>
+      <p>I LOVE YOU SO MUCH JAAN AMI TUMR LOGE KUNU DIN DEKHA KORSI NA KINTU TUMAR LOGE THEIKKA AMR EMON FEEL HOYE JEMON AMI TUMARE KOYE BOCHOR DHOIRA CHINI...AMI KUNUDIN KYOR LOGE EMON AAPON FEEL KORSI NA</p>
+      <button class="next">There's more...</button>
+    </section>
+    <section class="card" data-step="3">
+      <h2>A Few Things I Adore About You SHOYTAAN</h2>
+      <div class="bento">
+        <article class="reason wide"><h3>✨ YOUR PERSONALITY</h3><p>FIRST AND BEST THING..TUMI AMRE SHOB BAAR MAAF KOIRA DOU AMI JETO BAAR O KENO BHUL DA KORI..AMR BHUL HOILE O TUMI AMRE SORRY KOU.</p></article>
+        <article class="reason"><h3>YOUR INNOCENCE 😋</h3><p>TUMI KUNUDIN AMR KUNO KOTHA RE MANA KORSO NA AAJ OBDI SUDHU YE KOTHA DAR LEIGGA AMI TUMR THEIKKA DUR JAITE PAARI NA JETO KAIIJJA OI KORI NA KENO🥹.</p></article>
+        <article class="reason"><h3>YOUR HEART ♡</h3><p>TUMAR LOGE THAKLE SHOBKICHU ARO SHUNDOR LAGE. TUMI AMR KHUB AAPON.</p></article>
+        <article class="reason wide"><h3>PLEASE SHOB SMOY EMNOI THAIKKO 😭</h3><p>PLEASE JAAN KOTO OI KAIJJA KORI NA KENO TUMI SHOB SMOY EMNOI THAIKKO KUNOSMOY AMR THEIKKA DUR JAIYO NA PLEASE PLEASE</p></article>
+      </div><button class="next">One last thing...</button>
+    </section>
+    <section class="card" data-step="4">
+      <div class="icon">📸</div><h2>MY FAVOURITE PICTURES OF YOURS JAAN</h2>
+      <p>Every picture of you feels like a memory I want to keep forever.</p>
+      <div class="polaroid-wrap"><div class="polaroid" id="polaroid"><div class="photo-grid"><img src="ANU1.png" alt="Favourite picture of you, full-length portrait"><img src="ANU2.png" alt="Favourite picture of you, side portrait"><img src="ANU3.png" alt="Favourite picture of you, close-up portrait"></div><div class="caption">my prettiest favourite person ♡</div></div></div>
+      <button class="next">To my forever...</button>
+    </section>
+    <section class="card" data-step="5">
+      <div class="icon beat">💞</div><h2>Be my forever this time</h2>
+      <p>I don’t know how to say this in a perfect way, but I really want you to know that I see my whole life with you. It’s not just about the good moments, but even after everything, I still choose you. I genuinely want things to work out between us this time, properly and honestly. I want us to grow together, support each other, and build something real that lasts. You mean so much to me, and I don’t want to lose what we have now...I want to make it stronger and better, with you by my side always 💞.</p>
+      <div class="final-line" id="finalLine">I LOVEE YOUU TO THE MOON AND BACKKK ❤️</div>
+      <button class="next" id="finalButton">HAPPIEST BIRTHDAY JAAAAAAAAAANNNNNNNNN 😋💗</button>
+    </section>
+  </main>
+  <script>
+    const cards=[...document.querySelectorAll('.card')], progress=document.getElementById('progress'); let current=0;
+    function enter(card){ gsap.fromTo(card,{opacity:0,y:35,scale:.96},{opacity:1,y:0,scale:1,duration:.65,ease:'power3.out'}); gsap.from(card.querySelectorAll('h1,h2,p,.icon,.bento,.polaroid-wrap,.next'),{opacity:0,y:16,stagger:.07,delay:.12,duration:.48}); }
+    enter(cards[0]);
+    document.querySelectorAll('.next').forEach(button=>button.addEventListener('click',()=>{
+      if(button.id==='finalButton') return finale(); if(current>=cards.length-1)return;
+      gsap.to(cards[current],{opacity:0,scale:.96,y:-18,duration:.32,onComplete:()=>{cards[current].classList.remove('active');current++;cards[current].classList.add('active');progress.style.width=((current+1)*20)+'%';enter(cards[current]);}});
+    }));
+    const polaroid=document.getElementById('polaroid'); document.querySelector('.polaroid-wrap').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;polaroid.style.transform=`rotate(${-3+x*8}deg) rotateY(${x*12}deg) rotateX(${-y*10}deg)`}); document.querySelector('.polaroid-wrap').addEventListener('pointerleave',()=>polaroid.style.transform='rotate(-3deg)');
+    function finale(){ const b=document.getElementById('finalButton'), line=document.getElementById('finalLine'); b.disabled=true;gsap.to(b,{opacity:0,y:12,duration:.38,onComplete:()=>b.style.display='none'});line.style.display='block';gsap.fromTo(line,{opacity:0,y:24},{opacity:1,y:0,duration:.9,ease:'power3.out'});progress.style.width='100%';burst();heartFinale(); }
+    function burst(){ const end=Date.now()+5000, colors=['#ff4f9a','#f43f5e','#fbbf24','#a855f7','#fff'];(function frame(){confetti({particleCount:6,angle:60,spread:65,origin:{x:0,y:.95},colors});confetti({particleCount:6,angle:120,spread:65,origin:{x:1,y:.95},colors}); if(Date.now()<end){confetti({particleCount:4,spread:110,origin:{x:Math.random(),y:-.05},colors,gravity:.55,scalar:.85,shapes:['circle','square']});requestAnimationFrame(frame)}})(); }
+    // Three.js floating heart field
+    const canvas=document.getElementById('hearts-canvas'), renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.z=12; const light=new THREE.PointLight(0xffa0c8,2,40);light.position.set(2,4,8);scene.add(light,new THREE.AmbientLight(0x402030,1.5));
+    function heartShape(){const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(-1,-1.1,-2,.35,0,1.7);s.bezierCurveTo(2,.35,1,-1.1,0,0);return s} const hearts=[];for(let i=0;i<23;i++){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(heartShape(),{depth:.18,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2}),new THREE.MeshPhongMaterial({color:i%3?0xff4f9a:0x361322,shininess:100,specular:0xffc2dc}));m.scale.setScalar(.17+Math.random()*.2);m.position.set((Math.random()-.5)*18,(Math.random()-.5)*13,-5-Math.random()*11);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);scene.add(m);hearts.push({m,base:m.position.y,phase:Math.random()*6});}
+    function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();let finalHearts=false;function animate(t=0){requestAnimationFrame(animate);hearts.forEach((h,i)=>{if(finalHearts){h.m.position.y+=.045+i*.001;h.m.position.x+=Math.sin(t*.002+i)*.03;h.m.material.opacity=Math.max(0,h.m.material.opacity-.004);h.m.material.transparent=true}else{h.m.position.y=h.base+Math.sin(t*.0008+h.phase)*.35;h.m.rotation.y+=.006}});renderer.render(scene,camera)}animate();function heartFinale(){finalHearts=true;}
+  </script>
+</body>
+</html>
